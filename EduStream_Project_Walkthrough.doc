@@ -1,0 +1,546 @@
+<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+<head>
+<meta charset="utf-8">
+<title>EduStream Database & Architecture Walkthrough</title>
+<style>
+  body {
+    font-family: 'Segoe UI', 'Calibri', Arial, sans-serif;
+    color: #1e293b;
+    line-height: 1.6;
+    margin: 40px;
+  }
+  .title-page {
+    text-align: center;
+    padding: 50px 0;
+    margin-bottom: 50px;
+    border-bottom: 3px double #1e3a8a;
+  }
+  .main-title {
+    font-size: 32pt;
+    color: #1e3a8a;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  .sub-title {
+    font-size: 16pt;
+    color: #475569;
+    margin-bottom: 30px;
+  }
+  .meta-info {
+    font-size: 12pt;
+    color: #64748b;
+  }
+  h1 {
+    color: #1e3a8a;
+    font-size: 22pt;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 6px;
+    margin-top: 40px;
+    margin-bottom: 15px;
+    page-break-before: always;
+  }
+  h2 {
+    color: #2563eb;
+    font-size: 16pt;
+    margin-top: 30px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+  }
+  h3 {
+    color: #0f172a;
+    font-size: 12pt;
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
+  p {
+    margin-bottom: 12px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+  }
+  th {
+    background-color: #f1f5f9;
+    color: #1e3a8a;
+    font-weight: bold;
+    border: 1px solid #94a3b8;
+    padding: 10px;
+    text-align: left;
+    font-size: 11pt;
+  }
+  td {
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+    vertical-align: top;
+    font-size: 10.5pt;
+  }
+  ul {
+    margin-top: 5px;
+    margin-bottom: 15px;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 6px;
+  }
+  .alert-box {
+    background-color: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 12px 15px;
+    margin: 20px 0;
+    font-size: 11pt;
+  }
+  .success-box {
+    background-color: #f0fdf4;
+    border-left: 4px solid #22c55e;
+    padding: 12px 15px;
+    margin: 20px 0;
+    font-size: 11pt;
+  }
+  code {
+    font-family: 'Consolas', Courier, monospace;
+    background-color: #f8fafc;
+    color: #0f172a;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 10pt;
+  }
+  .code-block {
+    display: block;
+    font-family: 'Consolas', Courier, monospace;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 15px;
+    margin: 15px 0;
+    white-space: pre;
+    font-size: 9.5pt;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+  <!-- TITLE PAGE -->
+  <div class="title-page">
+    <div class="main-title">EduStream</div>
+    <div class="sub-title">Full-Stack Database & Architecture Walkthrough Report</div>
+    <div class="meta-info">
+      <strong>Course Project</strong>: Database Management Systems (DBMS)<br>
+      <strong>Platform Infrastructure</strong>: PostgreSQL, Node.js/Express, React<br>
+      <strong>Document Scope</strong>: Complete Schema, API Architectures, and Member Deliverables
+    </div>
+  </div>
+
+  <div class="alert-box">
+    <strong>💡 Document Instruction</strong>: This file can be opened directly inside <strong>Microsoft Word</strong>. All styling, headers, and formatted tables will render natively. You can easily edit the text, insert your team members' names, and save it as a native Word Doc (<code>.docx</code>)!
+  </div>
+
+  <!-- TABLE OF OBJECTS -->
+  <h2>🗄️ System Schema Overview</h2>
+  <p>The EduStream database system is built on PostgreSQL, utilizing <strong>16 base tables</strong> and <strong>1 dynamic analytical database view</strong> to handle high-performance, real-time student learning, forum interactions, automated scoring, and notification logs.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 20%;">Module Owner</th>
+        <th style="width: 30%;">Feature Module Scope</th>
+        <th style="width: 50%;">Assigned PostgreSQL Tables & Views</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Member 1</strong></td>
+        <td>Authentication, Profile Management & Instructor Analytics</td>
+        <td><code>users</code>, <code>roles</code>, <code>channels</code></td>
+      </tr>
+      <tr>
+        <td><strong>Member 2</strong></td>
+        <td>Courses, Video Lessons & Student Progress Tracking</td>
+        <td><code>courses</code>, <code>lessons</code>, <code>categories</code>, <code>enrollments</code>, <code>progress_logs</code><br>💎 <em>View:</em> <code>student_course_progress</code></td>
+      </tr>
+      <tr>
+        <td><strong>Member 3</strong></td>
+        <td>Assessments, MCQs & Automatic Scoring Engine</td>
+        <td><code>assessments</code>, <code>quiz_questions</code>, <code>submissions</code>, <code>student_answers</code></td>
+      </tr>
+      <tr>
+        <td><strong>Member 4</strong></td>
+        <td>Community Forums, Voting & Live Notifications Bell</td>
+        <td><code>forum_threads</code>, <code>thread_replies</code>, <code>post_votes</code>, <code>notifications</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- MEMBER 1 -->
+  <h1>👥 Member 1: Authentication, Profiles & Analytics</h1>
+  <p><strong>Core Objective</strong>: Establish a secure gateway to the learning management platform, managing user credentials, privilege structures, instructor classrooms, and high-level performance aggregates.</p>
+
+  <h2>1. Database Schema & Relational Tables</h2>
+  
+  <h3>📋 Table A: <code>roles</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Enforces strict user access privilege structures.</li>
+    <li><strong>Primary Key</strong>: <code>role_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>role_name</code> (VARCHAR, UNIQUE) — Standard roles are <code>'student'</code> and <code>'instructor'</code>.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table B: <code>users</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Stores credentials and profile data for all platform accounts.</li>
+    <li><strong>Primary Key</strong>: <code>user_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>username</code> (VARCHAR, UNIQUE) — Account identifier.</li>
+        <li><code>email</code> (VARCHAR, UNIQUE) — Registered email.</li>
+        <li><code>password</code> (VARCHAR) — Hashed credentials using secure <code>bcrypt</code>.</li>
+        <li><code>bio</code> (TEXT, Default NULL) — Custom user biography.</li>
+        <li><code>role_id</code> (INT, Foreign Key referencing <code>roles.role_id</code> ON DELETE RESTRICT) — Identifies access privileges.</li>
+        <li><code>created_at</code> (TIMESTAMP) — Timestamp of registration.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table C: <code>channels</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Creates a branded studio space for instructors, separating course catalogs by teacher profiles.</li>
+    <li><strong>Primary Key</strong>: <code>channel_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>instructor_id</code> (INT, Foreign Key referencing <code>users.user_id</code> ON DELETE CASCADE) — Links to the instructor account.</li>
+        <li><code>channel_name</code> (VARCHAR) — Automatically set on registration as <code>"[Username]'s Channel"</code>.</li>
+        <li><code>description</code> (TEXT) — Instructor bio/description for the channel.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>2. Backend & Middleware Logic</h2>
+  <ul>
+    <li><strong>JWT Access Authentication (<code>authMiddleware.js</code>)</strong>: Verifies tokens included in incoming client request headers, extracting the active user session metadata and appending it to <code>req.user</code>.</li>
+    <li><strong>Access Control lists</strong>: Custom middleware ensures only active instructors can perform administrative actions like course and lesson creation.</li>
+    <li><strong>Authentication Router (<code>auth.js</code>)</strong>:
+      <ul>
+        <li><code>POST /register</code>: Salten-hashes passwords using <code>bcrypt</code>, checks for duplicates, and creates an instructor <code>channel</code> simultaneously on success.</li>
+        <li><code>POST /login</code>: Compares client credentials with active database records, generating a 7-day JWT on success.</li>
+        <li><code>PUT /profile</code>: Safely updates the student/instructor profile bio.</li>
+      </ul>
+    </li>
+    <li><strong>Instructor Analytics (<code>analytics.js</code>)</strong>: Aggregates counts and assessment results across matching courses using intensive SQL joins (<code>courses</code>, <code>channels</code>, and <code>student_course_progress</code>) to populate instructor charts.</li>
+  </ul>
+
+  <h2>3. Frontend UI Implementation</h2>
+  <ul>
+    <li><strong><code>Login.jsx</code> &amp; <code>Register.jsx</code></strong>: Interactive forms connected to client-side validation logic and auth API endpoints.</li>
+    <li><strong><code>AuthContext.jsx</code></strong>: Standard React context preservation, maintaining active JWT sessions inside browser local storage.</li>
+    <li><strong>Instructor Analytics Dashboard Overview</strong>: Renders a premium summary UI featuring enrollment numbers, course catalog sizes, and assessment averages.</li>
+  </ul>
+
+  <!-- MEMBER 2 -->
+  <h1>👥 Member 2: Courses & Content Delivery System</h1>
+  <p><strong>Core Objective</strong>: Manage the core educational material, including courses, categorizations, sequential lecture video uploads, and active student progress tracking.</p>
+
+  <h2>1. Database Schema & Relational Tables</h2>
+
+  <h3>📋 Table A: <code>categories</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Groups courses by professional domains.</li>
+    <li><strong>Primary Key</strong>: <code>category_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>category_name</code> (VARCHAR, UNIQUE) — e.g. <code>'Web Development'</code>, <code>'Data Science'</code>.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table B: <code>courses</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: High-level database representation of an online course syllabus.</li>
+    <li><strong>Primary Key</strong>: <code>course_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>channel_id</code> (INT, Foreign Key referencing <code>channels.channel_id</code> ON DELETE CASCADE) — Links to the creator's channel.</li>
+        <li><code>category_id</code> (INT, Foreign Key referencing <code>categories.category_id</code> ON DELETE SET NULL) — Groups course.</li>
+        <li><code>title</code> (VARCHAR), <code>description</code> (TEXT) — Course titles and marketing text.</li>
+        <li><code>thumbnail_url</code> (VARCHAR) — Relative path of the uploaded course cover image.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table C: <code>lessons</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Holds specific lecture video parameters linked to courses.</li>
+    <li><strong>Primary Key</strong>: <code>lesson_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>course_id</code> (INT, Foreign Key referencing <code>courses.course_id</code> ON DELETE CASCADE) — Course relation.</li>
+        <li><code>lesson_title</code> (VARCHAR) — Title of the lesson.</li>
+        <li><code>video_url</code> (VARCHAR) — Path to the physical <code>.mp4</code> file in <code>uploads/videos/</code>.</li>
+        <li><code>duration_sec</code> (INT) — Total length of the video file in seconds.</li>
+        <li><code>lesson_order</code> (INT) — Sets sequence placement (e.g. Lesson 1, Lesson 2).</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table D: <code>enrollments</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Records student subscription mapping to course indexes.</li>
+    <li><strong>Primary Key</strong>: <code>enrollment_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>student_id</code> (INT, Foreign Key referencing <code>users.user_id</code> ON DELETE CASCADE)</li>
+        <li><code>course_id</code> (INT, Foreign Key referencing <code>courses.course_id</code> ON DELETE CASCADE)</li>
+        <li><code>enrolled_at</code> (TIMESTAMP)</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table E: <code>progress_logs</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Audits active student lesson watch histories.</li>
+    <li><strong>Primary Key</strong>: <code>log_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>student_id</code> (INT, Foreign Key referencing <code>users.user_id</code> ON DELETE CASCADE)</li>
+        <li><code>lesson_id</code> (INT, Foreign Key referencing <code>lessons.lesson_id</code> ON DELETE CASCADE)</li>
+        <li><code>watch_percent</code> (NUMERIC) — Real-time progress tracker.</li>
+        <li><code>is_completed</code> (BOOLEAN, Default FALSE) — Set to true once the watch percentage reaches or exceeds 90%.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>💎 Dynamic Database View: <code>student_course_progress</code></h3>
+  <p>Performs a live aggregation across the course layout, joining <code>enrollments</code>, <code>lessons</code>, and <code>progress_logs</code> on the fly without database record duplication:</p>
+  <div class="code-block">
+SELECT e.student_id,
+  e.course_id,
+  count(l.lesson_id) AS total_lessons,
+  count(pl.lesson_id) FILTER (WHERE (pl.is_completed = true)) AS completed_lessons,
+  round(((100.0 * (count(pl.lesson_id) FILTER (WHERE (pl.is_completed = true)))::numeric) / (NULLIF(count(l.lesson_id), 0))::numeric), 2) AS progress_percent
+ FROM ((enrollments e
+   JOIN lessons l ON ((l.course_id = e.course_id)))
+   LEFT JOIN progress_logs pl ON (((pl.lesson_id = l.lesson_id) AND (pl.student_id = e.student_id))))
+GROUP BY e.student_id, e.course_id;
+  </div>
+
+  <h2>2. Backend API Implementation (<code>courses.js</code>, <code>lessons.js</code>)</h2>
+  <ul>
+    <li><strong>Course Explorer Routing</strong>: Implements active string filtering using SQL <code>LIKE</code> statements to dynamically populate matching course indexes.</li>
+    <li><strong>Lesson Video Uploader</strong>: Implements secure <strong>Multer</strong> disk engines to stream and organize physical lecture video uploads inside <code>uploads/videos/</code>.</li>
+    <li><strong>Watch History Controller</strong>: Compiles incoming heartbeats from client players, updating <code>progress_logs</code>. Flags lessons complete once 90% completion is reached.</li>
+  </ul>
+
+  <h2>3. Frontend UI Implementation</h2>
+  <ul>
+    <li><strong><code>CourseList.jsx</code></strong>: Grid interfaces complete with dynamic sidebars and category filtering selectors.</li>
+    <li><strong><code>CourseDetail.jsx</code></strong>: Interactive learning panel displaying syllabus course items, lesson locks, and video triggers.</li>
+    <li><strong><code>VideoPlayer.jsx</code></strong>: Custom player that listens to video element playback timestamps, notifying the server of watch percentage changes.</li>
+  </ul>
+
+  <!-- MEMBER 3 -->
+  <h1>👥 Member 3: Assessments & Automatic Scoring Engine</h1>
+  <p><strong>Core Objective</strong>: Deploy evaluation pathways by establishing automated quiz engines and file-upload pipelines for assignments.</p>
+
+  <h2>1. Database Schema & Relational Tables</h2>
+
+  <h3>📋 Table A: <code>assessments</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Holds system test settings.</li>
+    <li><strong>Primary Key</strong>: <code>assessment_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>course_id</code> (INT, Foreign Key referencing <code>courses.course_id</code> ON DELETE CASCADE)</li>
+        <li><code>title</code> (VARCHAR), <code>instructions</code> (TEXT)</li>
+        <li><code>type</code> (VARCHAR) — Must be either <code>'quiz'</code> or <code>'assignment'</code>.</li>
+        <li><code>total_marks</code> (INT) — Maximum possible score.</li>
+        <li><code>due_date</code> (TIMESTAMP)</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table B: <code>quiz_questions</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Holds individual Multiple-Choice Questions (MCQs) for quiz-type assessments.</li>
+    <li><strong>Primary Key</strong>: <code>question_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>assessment_id</code> (INT, Foreign Key referencing <code>assessments.assessment_id</code> ON DELETE CASCADE)</li>
+        <li><code>question_text</code> (TEXT)</li>
+        <li><code>option_a</code>, <code>option_b</code>, <code>option_c</code>, <code>option_d</code> (VARCHAR) — The four MCQ choices.</li>
+        <li><code>correct_option</code> (CHAR) — Must be <code>'A'</code>, <code>'B'</code>, <code>'C'</code>, or <code>'D'</code>.</li>
+        <li><code>marks</code> (INT) — Marks awarded for a correct answer to this question.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table C: <code>submissions</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Logs student submission records.</li>
+    <li><strong>Primary Key</strong>: <code>submission_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>assessment_id</code> (INT, Foreign Key referencing <code>assessments.assessment_id</code> ON DELETE CASCADE)</li>
+        <li><code>student_id</code> (INT, Foreign Key referencing <code>users.user_id</code> ON DELETE CASCADE)</li>
+        <li><code>file_url</code> (VARCHAR, Default NULL) — File path to the student's submitted assignment inside <code>uploads/assignments/</code>.</li>
+        <li><code>marks_obtained</code> (INT, Default NULL) — The score awarded (graded automatically for quizzes, manually for assignments).</li>
+        <li><code>submitted_at</code> (TIMESTAMP)</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table D: <code>student_answers</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Audits specific MCQ answers chosen by students.</li>
+    <li><strong>Primary Key</strong>: <code>answer_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>submission_id</code> (INT, Foreign Key referencing <code>submissions.submission_id</code> ON DELETE CASCADE)</li>
+        <li><code>question_id</code> (INT, Foreign Key referencing <code>quiz_questions.question_id</code> ON DELETE CASCADE)</li>
+        <li><code>chosen_option</code> (CHAR) — <code>'A'</code>, <code>'B'</code>, <code>'C'</code>, or <code>'D'</code>.</li>
+        <li><code>is_correct</code> (BOOLEAN) — Set by the auto-grading system.</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>2. Backend & Automatic Grading Logic (<code>assessments.js</code>)</h2>
+  <ul>
+    <li><strong>MCQ Auto-Scoring Engine</strong>: When a student submits a quiz, the backend queries <code>quiz_questions</code>, evaluates their choices case-insensitively, updates <code>student_answers</code> with correctness results, sums the total marks, and updates <code>submissions.marks_obtained</code> instantly!</li>
+    <li><strong>Assignment File Storage</strong>: Configures custom <strong>Multer</strong> middlewares to intercept, validate, and write submitted student PDFs/Docs inside <code>uploads/assignments/</code>.</li>
+    <li><strong>Continuous Instructor Grading Router</strong>: Handles PUT requests (<code>/api/assessments/submissions/:sub_id/grade</code>) to manually save, edit, and update student assignment marks at any time.</li>
+  </ul>
+
+  <h2>3. Frontend UI Implementation</h2>
+  <ul>
+    <li><strong><code>AssessmentPage.jsx</code></strong>: Renders MCQ options or assignment file dropzones dynamically depending on the assessment type.
+      <ul>
+        <li><strong>Smart Score Alerts</strong>: Displays performance indicators based on total marks obtained (red alerts for scores &lt; 50%, and green celebrations for scores &ge; 50%).</li>
+      </ul>
+    </li>
+    <li><strong>Instructor Gradebook Portal</strong>: Tabulated gradebooks within <code>InstructorDashboard.jsx</code> providing instructors with <strong>✏️ Edit Marks</strong> buttons to perform continuous manual grade overrides.</li>
+  </ul>
+
+  <!-- MEMBER 4 -->
+  <h1>👥 Member 4: Community Forums & Event-Driven Notifications</h1>
+  <p><strong>Core Objective</strong>: Enable peer-to-peer engagement through course-specific discussion boards, voting, and event-driven notifications (bell icon alerts).</p>
+
+  <h2>1. Database Schema & Relational Tables</h2>
+
+  <h3>📋 Table A: <code>forum_threads</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Stores core discussion topics.</li>
+    <li><strong>Primary Key</strong>: <code>thread_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>course_id</code> (INT, Foreign Key referencing <code>courses.course_id</code> ON DELETE CASCADE, Nullable) — Links to a specific course (null if a global community discussion).</li>
+        <li><code>user_id</code> (INT, Foreign Key referencing <code>users.user_id</code> ON DELETE CASCADE) — Thread author.</li>
+        <li><code>title</code> (VARCHAR), <code>body</code> (TEXT) — Thread content.</li>
+        <li><code>type</code> (VARCHAR) — Category tag: <code>'question'</code>, <code>'discussion'</code>, or <code>'announcement'</code>.</li>
+        <li><code>created_at</code> (TIMESTAMP)</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table B: <code>thread_replies</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Comments and child replies under a thread.</li>
+    <li><strong>Primary Key</strong>: <code>reply_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>thread_id</code> (INT, Foreign Key referencing <code>forum_threads.thread_id</code> ON DELETE CASCADE)</li>
+        <li><code>user_id</code> (INT, Foreign Key referencing <code>users.user_id</code> ON DELETE CASCADE) — Commenter.</li>
+        <li><code>parent_reply_id</code> (INT, Foreign Key referencing <code>thread_replies.reply_id</code> ON DELETE CASCADE, Nullable) — Enables recursive, nested reply chains.</li>
+        <li><code>reply_content</code> (TEXT)</li>
+        <li><code>created_at</code> (TIMESTAMP)</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h3>📋 Table C: <code>post_votes</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Audits upvote/downvote actions on forum threads.</li>
+    <li><strong>Primary Key</strong>: <code>vote_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>thread_id</code> (INT, Foreign Key referencing <code>forum_threads.thread_id</code> ON DELETE CASCADE)</li>
+        <li><code>user_id</code> (INT, Foreign Key referencing <code>users.user_id</code> ON DELETE CASCADE)</li>
+        <li><code>vote_type</code> (VARCHAR) — Must be either <code>'upvote'</code> or <code>'downvote'</code>.</li>
+      </ul>
+    </li>
+    <li><strong>Unique Constraint</strong>: A composite unique index on <code>(thread_id, user_id)</code> prevents users from upvoting or downvoting the same thread multiple times.</li>
+  </ul>
+
+  <h3>📋 Table D: <code>notifications</code></h3>
+  <ul>
+    <li><strong>Purpose</strong>: Alerts users to system events (e.g. new lessons, forum replies, graded work).</li>
+    <li><strong>Primary Key</strong>: <code>notification_id</code> (INT, Auto-increment)</li>
+    <li><strong>Columns</strong>:
+      <ul>
+        <li><code>user_id</code> (INT, Foreign Key referencing <code>users.user_id</code> ON DELETE CASCADE) — Recipient of the notification.</li>
+        <li><code>message</code> (TEXT) — Notification text.</li>
+        <li><code>type</code> (VARCHAR) — Message category (e.g. <code>'success'</code>, <code>'info'</code>, <code>'warning'</code>).</li>
+        <li><code>link_ref</code> (TEXT) — Internal client-side route (e.g. <code>'/courses/5'</code>) to navigate the user directly to the relevant content when clicked.</li>
+        <li><code>is_read</code> (BOOLEAN, Default FALSE) — Unread status indicator.</li>
+        <li><code>created_at</code> (TIMESTAMP)</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>2. Backend & Live Notification Logic (<code>forum.js</code>, <code>notifications.js</code>)</h2>
+  <ul>
+    <li><strong>Dynamic Vote Aggregation</strong>: Thread queries dynamically calculate upvote and downvote aggregates from <code>post_votes</code> using subqueries, preventing race conditions or duplicate counts.</li>
+    <li><strong>Recursive Reply Cascade Deletion</strong>: Table foreign keys leverage <code>ON DELETE CASCADE</code> so that deleting a thread or parent comment automatically cleans up all associated replies.</li>
+    <li><strong>Global Alert Trigger Helper</strong>: Houses the <code>createNotification(userId, message, type, linkRef)</code> helper utility, which is imported and called across other backend files to push alerts when:
+      <ul>
+        <li>A new video lesson is uploaded (notifies all enrolled students).</li>
+        <li>A student submission is graded (notifies the student).</li>
+        <li>A reply is posted on a thread (notifies the thread author).</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>3. Frontend UI Implementation</h2>
+  <ul>
+    <li><strong><code>Community.jsx</code></strong>: Interactive discussion boards. Course-specific threads are highlighted with blue indicator borders, and posts display custom color-coded category tag pills (e.g. Rose ❓ for Questions, Green 💬 for Discussions, and Amber 📢 for Announcements).</li>
+    <li><strong>Interactive Vote Toggles</strong>: Allows users to easily add, switch, or retract their upvotes and downvotes in real-time.</li>
+    <li><strong>Nested Comment Trees</strong>: Renders nested reply chains beautifully inside nested, rounded-corner containers.</li>
+    <li><strong>Dynamic Navbar Notification Bell</strong>: A bell icon dropdown that polls the backend every 30 seconds, lighting up a red alert badge when unread notifications are present.</li>
+  </ul>
+
+  <!-- LIFE CYCLE -->
+  <h1>🔄 Dynamic Life-Cycle Flows</h1>
+  <p>To demonstrate the full-stack database integration, here are step-by-step lifecycles of data moving through the database, backend routes, and frontend views:</p>
+
+  <div class="success-box">
+    <strong>📈 Flow A: A Student Watches a Video Lesson</strong><br>
+    <ol>
+      <li><strong>Frontend Trigger</strong>: A student selects a lesson on <code>CourseDetail.jsx</code>. The custom React player launches the video stream.</li>
+      <li><strong>Heartbeats</strong>: Every 10 seconds of playback, the player triggers the <code>updateProgress(lessonId, { watchPercent })</code> API helper.</li>
+      <li><strong>API Request</strong>: Hits the Express route <code>POST /api/courses/lessons/:id/progress</code>.</li>
+      <li><strong>Database Upsert</strong>: Executes an <code>INSERT ... ON CONFLICT (student_id, lesson_id) DO UPDATE SET watch_percent = ...</code> query inside <code>progress_logs</code>.</li>
+      <li><strong>Completion Check</strong>: If the watch percentage is &ge; 90%, the database records <code>is_completed = true</code>.</li>
+      <li><strong>Dynamic Recalculation</strong>: The virtual database view <code>student_course_progress</code> automatically catches this change, recalculating <code>completed_lessons</code> and <code>progress_percent</code> instantly for that student-course mapping.</li>
+      <li><strong>UI Update</strong>: The next time the student navigates to their <code>StudentDashboard.jsx</code>, the dashboard queries this view, rendering an updated progress bar (e.g. <code>45% Complete</code>).</li>
+    </ol>
+  </div>
+
+  <div class="success-box">
+    <strong>📈 Flow B: An Instructor Grades an Assignment</strong><br>
+    <ol>
+      <li><strong>Frontend Navigation</strong>: An instructor opens the gradebook on <code>InstructorDashboard.jsx</code>, fetching the assignment submission list.</li>
+      <li><strong>Database Query</strong>: The backend routes execute a <code>GET /api/assessments/:id/submissions</code> call, joining <code>submissions</code> with <code>users</code> and <code>assessments</code>.</li>
+      <li><strong>Grade Input</strong>: The instructor clicks <strong>✏️ Edit Marks</strong>, types a score of <code>85</code>, and clicks <strong>Save</strong>.</li>
+      <li><strong>Backend Update</strong>: Express receives the PUT request and runs the following database updates:
+        <ul>
+          <li><code>UPDATE submissions SET marks_obtained = 85 WHERE submission_id = ...</code></li>
+          <li><code>INSERT INTO notifications (user_id, message, type, link_ref) VALUES (studentId, 'Your assignment has been graded!', 'success', '/assessment/...')</code></li>
+        </ul>
+      </li>
+      <li><strong>Real-Time Alert</strong>: The student's navbar notification bell polls the server, detects the new unread notification, and displays a red badge. Clicking the notification directs the student to their graded assessment page, showing their score (<code>85 / 100</code>) in a green celebration banner.</li>
+    </ol>
+  </div>
+
+</body>
+</html>
